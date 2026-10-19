@@ -728,12 +728,10 @@
 }
 
 @media (max-width: 860px) {
-
   .article-card,
   .article-card-top {
-    grid-column: span 12;
+    grid-column: span 12 !important;
   }
-
 }
 
 

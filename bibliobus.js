@@ -34,10 +34,18 @@ function parseCSVLine(line) {
   return cols;
 }
 
-
 function ouvrirArticle(index) {
   const article = articles[index];
   if (!article) return;
+  naviguerVers(lienArticle(article));
+}
+
+function afficherArticle(index) {
+  const article = articles[index];
+  if (!article) return;
+
+  document.title = article.titre + " — Bibliobus44";
+  document.querySelectorAll('.nav-item').forEach(b => b.classList.remove('active'));
 
   document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
   document.getElementById('article-titre').textContent = article.titre;
@@ -193,6 +201,8 @@ async function chargerArticles() {
     const articlesData = await res.json();
 
     articles = articlesData.map(a => ({
+     id: a.id,
+     slug: slugifier(a.title || ""),
      titre: a.title || "",
      date: formaterDate(a.date),
      dateTri: new Date(a.date).getTime(),
@@ -207,6 +217,8 @@ async function chargerArticles() {
     afficherArticlesParCategorie("archives", "archives-grid");
     afficherArticlesParCategorie("news", "news-grid");
 
+    router();
+    
   } catch (e) {
     console.error("Erreur chargement articles :", e);
     document.getElementById("articles-grid").innerHTML = `
@@ -612,3 +624,195 @@ document.querySelectorAll(
 
 });
 
+function slugifier(texte) {
+  return String(texte)
+    .normalize("NFD").replace(/[̀-ͯ]/g, "") // retire les accents
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-+|-+$/g, "")
+    .slice(0, 80);
+}
+
+function lienArticle(article) {
+  const ident = (article.id !== undefined && article.id !== null && article.id !== "")
+    ? article.id + "-" + article.slug
+    : article.slug;
+  return "#article/" + ident;
+}
+
+function trouverArticleDepuisUrl(ident) {
+  const id = ident.split("-")[0];
+  let index = articles.findIndex(a => a.id !== undefined && String(a.id) === id);
+  if (index === -1) index = articles.findIndex(a => a.slug === ident);
+  return index;
+}
+
+
+function naviguerVers(hash) {
+  if (location.hash !== hash) {
+    history.pushState(null, "", hash || location.pathname + location.search);
+  }
+  router();
+}
+
+
+function showTab(tabId) {
+  naviguerVers(tabId === "articles" ? "" : "#" + tabId.replace(/ /g, "-"));
+}
+
+
+function afficherOnglet(tabId) {
+  document.title = "Bibliobus44 — Transports en commun en Loire-Atlantique";
+  document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(b => b.classList.remove('active'));
+  document.getElementById('page-article').classList.remove('active');
+  document.getElementById('panel-' + tabId).classList.add('active');
+  const bouton = document.querySelector('[data-tab="' + tabId + '"]');
+  if (bouton) bouton.classList.add('active');
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+
+  if (tabId === 'articles' && articles.length > 0) {
+    afficherDerniersArticles("articles-grid");
+  }
+}
+
+
+function router() {
+  let hash = location.hash.slice(1);
+  try { hash = decodeURIComponent(hash); } catch (e) {}
+
+  if (hash.startsWith("article/")) {
+    const ident = hash.slice("article/".length);
+
+    // Articles pas encore chargés : on affiche la page article en attente
+    if (articles.length === 0) {
+      document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+      document.getElementById('article-titre').textContent = "Chargement de l'article...";
+      document.getElementById('article-date').textContent = "";
+      document.getElementById('article-categorie-view').textContent = "";
+      document.getElementById('article-texte').innerHTML = "";
+      document.getElementById('page-article').classList.add('active');
+      return; // router() sera rappelé à la fin de chargerArticles()
+    }
+
+    const index = trouverArticleDepuisUrl(ident);
+    if (index !== -1) {
+      afficherArticle(index);
+    } else {
+      afficherOnglet("articles"); // article introuvable → accueil
+    }
+    return;
+  }
+
+  const tabId = hash.replace(/-/g, " ");
+  if (tabId && document.getElementById("panel-" + tabId)) {
+    afficherOnglet(tabId);
+  } else {
+    afficherOnglet("articles");
+  }
+}
+
+
+window.addEventListener("popstate", router);
+
+
+router();
+
+
+async function partagerArticle() {
+  const url = location.href;
+  const titre = document.getElementById("article-titre").textContent;
+  const bouton = document.getElementById("article-partager");
+
+  if (navigator.share) {
+    try {
+      await navigator.share({ title: titre, url: url });
+      return;
+    } catch (e) {
+      if (e.name === "AbortError") return;
+    }
+  }
+
+  try {
+    await navigator.clipboard.writeText(url);
+    const texteInitial = bouton.textContent;
+    bouton.textContent = "✓ Lien copié !";
+    setTimeout(() => { bouton.textContent = texteInitial; }, 2000);
+  } catch (e) {
+    window.prompt("Copiez ce lien :", url);
+  }
+}
+
+
+const CONTACT_EMAIL = "adminbilbliobus44@gmail.com";
+
+const contactForm = document.getElementById("contact-form");
+
+if (contactForm) {
+
+  contactForm.addEventListener("submit", async (e) => {
+    e.preventDefault();
+
+    const statut = document.getElementById("contact-statut");
+    const bouton = document.getElementById("contact-envoyer");
+
+    
+    if (document.getElementById("contact-honey").value !== "") {
+      statut.textContent = "Merci, votre message a bien été envoyé !";
+      statut.className = "contact-statut ok";
+      contactForm.reset();
+      return;
+    }
+
+    if (!contactForm.checkValidity()) {
+      contactForm.reportValidity();
+      return;
+    }
+
+    const nom = document.getElementById("contact-nom").value.trim();
+    const email = document.getElementById("contact-email").value.trim();
+    const sujet = document.getElementById("contact-sujet").value.trim();
+    const message = document.getElementById("contact-message").value.trim();
+
+    bouton.disabled = true;
+    statut.textContent = "Envoi en cours...";
+    statut.className = "contact-statut";
+
+    try {
+      const res = await fetch("https://formsubmit.co/ajax/" + CONTACT_EMAIL, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          "Accept": "application/json"
+        },
+        body: JSON.stringify({
+          nom: nom,
+          email: email,            
+          sujet: sujet,
+          message: message,
+          _subject: "[Bibliobus44] " + sujet,
+          _template: "table",
+          _captcha: "false"
+        })
+      });
+
+      const data = await res.json();
+
+      if (!res.ok || String(data.success) !== "true") {
+        throw new Error(data.message || "Erreur d'envoi");
+      }
+
+      statut.textContent = "Merci, votre message a bien été envoyé ! Nous vous répondrons rapidement.";
+      statut.className = "contact-statut ok";
+      contactForm.reset();
+
+    } catch (err) {
+      console.error("Erreur formulaire de contact :", err);
+      statut.textContent = "Désolé, le message n'a pas pu être envoyé. Réessayez plus tard ou écrivez directement à " + CONTACT_EMAIL + ".";
+      statut.className = "contact-statut erreur";
+    } finally {
+      bouton.disabled = false;
+    }
+  });
+
+}

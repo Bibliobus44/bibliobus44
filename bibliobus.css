@@ -1153,6 +1153,96 @@
 }
 
 
+.article-partager {
+  font-family: 'Unbounded', sans-serif;
+  font-size: 0.6rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--accent);
+  background: var(--accent-light);
+  border: 1px solid var(--accent);
+  border-radius: 4px;
+  padding: 0.55rem 0.9rem;
+  margin-top: 1rem;
+  cursor: pointer;
+  transition: background 0.2s, color 0.2s;
+}
+.article-partager:hover { background: var(--accent); color: var(--white); }
+
+
+.contact-form {
+  max-width: 640px;
+  margin: 2.5rem 3rem 4rem;
+  display: flex;
+  flex-direction: column;
+  gap: 1.2rem;
+}
+
+.contact-row { display: flex; flex-direction: column; gap: 0.4rem; }
+
+.contact-row label {
+  font-family: 'Unbounded', sans-serif;
+  font-size: 0.62rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--ink);
+}
+
+.contact-row input,
+.contact-row textarea {
+  font-family: 'Source Serif 4', Georgia, serif;
+  font-size: 1rem;
+  color: var(--ink);
+  background: var(--white);
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  padding: 0.7rem 0.85rem;
+  width: 100%;
+  box-sizing: border-box;
+  transition: border-color 0.2s;
+}
+
+.contact-row textarea { resize: vertical; min-height: 150px; }
+
+.contact-row input:focus,
+.contact-row textarea:focus {
+  outline: none;
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px var(--accent-light);
+}
+
+/* champ anti-spam caché */
+.contact-honey { position: absolute; left: -9999px; width: 1px; height: 1px; opacity: 0; }
+
+.contact-envoyer {
+  align-self: flex-start;
+  font-family: 'Unbounded', sans-serif;
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--white);
+  background: var(--accent);
+  border: none;
+  border-radius: 4px;
+  padding: 0.85rem 1.4rem;
+  cursor: pointer;
+  transition: opacity 0.2s;
+}
+.contact-envoyer:hover { opacity: 0.85; }
+.contact-envoyer:disabled { opacity: 0.5; cursor: wait; }
+
+.contact-statut { font-size: 0.95rem; font-style: italic; color: var(--ink-soft); min-height: 1.4em; }
+.contact-statut.ok { color: var(--accent); font-style: normal; font-weight: 600; }
+.contact-statut.erreur { color: #B3261E; font-style: normal; }
+
+@media (max-width: 860px) {
+  .contact-form { margin: 1.5rem 1.5rem 3rem; }
+}
+
+
     body{ font-family: 'Unbounded', sans-serif; padding: 2rem; background: #f8faf6; color: #1a1f18; }
     h1 { margin-bottom: 2rem; }
     #login-box { max-width: 300px; margin-bottom: 2rem; }

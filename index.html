@@ -88,7 +88,13 @@
     Liens
   </button>
 
-  
+  <button class="nav-item" data-tab="contact" onclick="showTab('contact')">
+    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+      <rect x="2" y="4" width="20" height="16" rx="2"/>
+      <polyline points="22 6 12 13 2 6"/>
+    </svg>
+    Contact
+  </button>
   
   </div>
 
@@ -148,6 +154,10 @@
   <div class="article-contenu">
     <div id="article-texte"></div>
   </div>
+  <button class="article-partager" id="article-partager" onclick="partagerArticle()">
+      🔗 Partager l'article
+  </button>
+  
 </div>
 
 
@@ -422,7 +432,45 @@ Propose également les informations sur les activités de l'association.</span>
   </section>
 </div>
 
+<div class="tab-panel" id="panel-contact">
+  <div class="page-hero">
+    <div class="page-eyebrow">Une question, une remarque ?</div>
+    <h2>Contact</h2>
+    <p>Une info, une correction, une photo à partager ou simplement un mot : écrivez-nous, nous vous répondrons dès que possible.</p>
+  </div>
 
+  <form id="contact-form" class="contact-form" novalidate>
+
+    <div class="contact-row">
+      <label for="contact-nom">Nom</label>
+      <input type="text" id="contact-nom" name="nom" required maxlength="100" autocomplete="name">
+    </div>
+
+    <div class="contact-row">
+      <label for="contact-email">Adresse e-mail</label>
+      <input type="email" id="contact-email" name="email" required maxlength="150" autocomplete="email">
+    </div>
+
+    <div class="contact-row">
+      <label for="contact-sujet">Sujet</label>
+      <input type="text" id="contact-sujet" name="sujet" required maxlength="150">
+    </div>
+
+    <div class="contact-row">
+      <label for="contact-message">Message</label>
+      <textarea id="contact-message" name="message" rows="7" required maxlength="5000"></textarea>
+    </div>
+
+    <!-- Champ piège anti-spam : invisible pour les humains, rempli par les robots -->
+    <input type="text" name="_honey" id="contact-honey" class="contact-honey" tabindex="-1" autocomplete="off">
+
+    <button type="submit" id="contact-envoyer" class="contact-envoyer">Envoyer le message</button>
+
+    <p id="contact-statut" class="contact-statut" role="status" aria-live="polite"></p>
+
+   </form>
+  </div>
+  
 <footer>
   <div>
   <div class="footer-brand">Bibliobus44</div>
@@ -459,22 +507,6 @@ Propose également les informations sur les activités de l'association.</span>
   
 </footer>
 
-
-<script>
-  function showTab(tabId) {
-    document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
-    document.querySelectorAll('.nav-item').forEach(b => b.classList.remove('active'));
-    document.getElementById('page-article').classList.remove('active');
-    document.getElementById('panel-' + tabId).classList.add('active');
-    document.querySelector('[data-tab="' + tabId + '"]').classList.add('active');
-    window.scrollTo({ top: 0, behavior: 'smooth' });
-
-    if (tabId === 'articles' && articles.length > 0) {
-        afficherDerniersArticles("articles-grid");
-    }
-
-  }
-</script>
 
 <script src="bibliobus.js"></script>
 

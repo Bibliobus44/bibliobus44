@@ -1,4 +1,4 @@
-const APPSCRIPT_URL = "https://script.google.com/macros/s/AKfycbxbEQyVU3c6O12vMksWvl4wr-vIxsvPc1XByxrYhWrK343zDG0-8zh4TiZ4x-dmDWA/exec";
+const APPSCRIPT_URL = "https://script.google.com/macros/s/AKfycbxdDzSyHCc-sSPJu4U7Tlv117GWrT5nwiLGQBF59VzRO7564DP_Co2d-grGu6ngMIWG/exec";
 
 function convertirUrlImageDrive(url) {
   if (!url) return "";

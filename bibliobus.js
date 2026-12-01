@@ -641,9 +641,14 @@ function lienArticle(article) {
 }
 
 function trouverArticleDepuisUrl(ident) {
-  const id = ident.split("-")[0];
-  let index = articles.findIndex(a => a.id !== undefined && String(a.id) === id);
-  if (index === -1) index = articles.findIndex(a => a.slug === ident);
+  const tiret = ident.indexOf("-");
+  const id = tiret === -1 ? ident : ident.slice(0, tiret);
+  const slug = tiret === -1 ? "" : ident.slice(tiret + 1);
+
+  let index = articles.findIndex(a => String(a.id) === id && a.slug === slug); // id + titre
+  if (index === -1 && slug) index = articles.findIndex(a => a.slug === slug);  // titre seul
+  if (index === -1) index = articles.findIndex(a => a.slug === ident);         // lien sans id
+  if (index === -1) index = articles.findIndex(a => String(a.id) === id);      // id seul
   return index;
 }
 

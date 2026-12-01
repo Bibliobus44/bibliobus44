@@ -783,28 +783,28 @@ if (contactForm) {
     statut.textContent = "Envoi en cours...";
     statut.className = "contact-statut";
 
+    
+    const controleur = new AbortController();
+    const minuteur = setTimeout(() => controleur.abort(), 15000);
+
+
     try {
-      const res = await fetch("https://formsubmit.co/ajax/" + CONTACT_EMAIL, {
+      const res = await fetch(APPSCRIPT_URL, {
+        signal: controleur.signal,
         method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          "Accept": "application/json"
-        },
-        body: JSON.stringify({
+        body: new URLSearchParams({
+          action: "contact",
           nom: nom,
-          email: email,            
+          email: email,
           sujet: sujet,
-          message: message,
-          _subject: "[Bibliobus44] " + sujet,
-          _template: "table",
-          _captcha: "false"
+          message: message
         })
       });
 
       const data = await res.json();
 
-      if (!res.ok || String(data.success) !== "true") {
-        throw new Error(data.message || "Erreur d'envoi");
+      if (!data.success) {
+        throw new Error(data.message || data.error || "Erreur d'envoi");
       }
 
       statut.textContent = "Merci, votre message a bien été envoyé ! Nous vous répondrons rapidement.";
@@ -813,9 +813,17 @@ if (contactForm) {
 
     } catch (err) {
       console.error("Erreur formulaire de contact :", err);
-      statut.textContent = "Désolé, le message n'a pas pu être envoyé. Réessayez plus tard ou écrivez directement à " + CONTACT_EMAIL + ".";
+     
+      if (err.name === "AbortError") {
+        statut.textContent = "Le serveur met trop de temps à confirmer. Votre message est probablement bien parti, mais sans certitude : en cas de doute, écrivez directement à " + CONTACT_EMAIL + ".";
+      } else {
+        statut.textContent = "Désolé, le message n'a pas pu être envoyé. Réessayez plus tard ou écrivez directement à " + CONTACT_EMAIL + "."
+          + " (Détail : " + err.message + ")";
+      }
+    
       statut.className = "contact-statut erreur";
     } finally {
+      clearTimeout(minuteur); // >>> AJOUT
       bouton.disabled = false;
     }
   });
